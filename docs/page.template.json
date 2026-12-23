@@ -1,0 +1,229 @@
+{
+ "summary": "Milling aluminum with a robot arm without chatter. It finds the speeds where the cut stays quiet, plans a whole contour around the arm's own flex, and hears chatter within {detectorMs} ms when it starts anyway.",
+ "coverAlt": "An orange six-axis robot arm milling an aluminum block, in front of a mustard disc on avocado green",
+ "dek": "Push a milling cutter too deep and it starts to scream. The vibration is called chatter, and it ruins the part. Robots are far less stiff than machine tools, so chatter sets how fast they can cut. I modeled the cut, put it on a six-axis arm, planned a contour around the arm's flex, and gave the spindle a damper and an ear for chatter.",
+ "figures": [
+  {
+   "value": "{depthRatio} times",
+   "label": "deeper cut at the best spindle speed, {deepestSpeed} rpm, than at the worst, with the same tool"
+  },
+  {
+   "value": "{armSpeedGain} times",
+   "label": "deeper contour on the arm at its best speed than at an ordinary {armPlainRpm} rpm"
+  },
+  {
+   "value": "{damperWorstGain} times",
+   "label": "deeper cut at the worst spindle speed with the active damper on"
+  },
+  {
+   "value": "{settledTap} of {detectorCalled}",
+   "label": "chattering cuts that go quiet after the spindle hears them and changes speed"
+  }
+ ],
+ "cutIntro": "You have six test cuts to find a fast one. Pick a spindle speed and a depth on the map, then cut. Each cut is simulated tooth by tooth in your browser, and a cut that chatters does not count. After the sixth cut the stability map appears.",
+ "cutNote": "Your score is the best quiet cut's removal rate, which is depth times width times feed speed. The wall is the machined side of the part seen from above, one point per tooth, with its waves drawn {wallScale} times larger than they are. The sound is the simulated cutting force played at its own speed.",
+ "story": [
+  {
+   "heading": "Why Cutters Scream",
+   "text": "Each tooth cuts a surface left wavy by the tooth before it. If the tool vibrates out of step with those waves, the chip gets thick and thin, the force swings with it, and the swing feeds the vibration. Whether that loop grows depends on the depth of cut and on how the vibration lines up with the spindle speed. Some speeds line up well, and there the same tool cuts much deeper."
+  },
+  {
+   "heading": "The Model",
+   "text": "A {diameterMm} mm cutter with {teeth} teeth takes a cut half its own width in 7000-series aluminum. Its tip has one vibration mode along the feed at {modeX} Hz and one across it at {modeY} Hz. The force on each tooth is proportional to the chip it takes, and the chip is measured from the surface the last tooth left. A tooth that jumps out of the metal cuts nothing until it lands again."
+  },
+  {
+   "heading": "Three Ways to Find the Limit",
+   "text": "The classic method averages the cut over a turn and solves for the depth where vibration just sustains itself. Semi-discretization keeps the start and stop of every tooth, and tracks how a small vibration changes over one tooth period. The third way simulates the cut and watches whether it settles. They share only the force law, so agreement means something."
+  },
+  {
+   "heading": "Putting It on a Robot",
+   "text": "The tip now hangs from a six-axis arm with {partReach} m to reach. Each joint gives a little, so the arm adds six slow vibrations and lets the cutting force push the tool {armPushMin} to {armPushMax} µm off the wall for every millimeter of depth. Both change with the arm's posture and the direction of the cut."
+  },
+  {
+   "heading": "Stopping Chatter That Starts Anyway",
+   "text": "No model knows its robot exactly, so the spindle also defends itself. A small actuator on its nose pushes against the vibration. A detector takes the acceleration, removes everything that repeats with each tooth, and calls chatter when too much is left. Then the spindle changes speed."
+  }
+ ],
+ "section": [
+  "The robot milling cell, taken apart. The cutter and spindle make the fast vibration, and the arm behind them the slow one."
+ ],
+ "sectionLabels": [
+  [
+   "cutter",
+   "Cutter, {diameterMm} mm with {teeth} teeth"
+  ],
+  [
+   "spindle",
+   "Spindle up to {maxSpeed} rpm, with a damper and an accelerometer on its nose"
+  ],
+  [
+   "wrist",
+   "Wrist"
+  ],
+  [
+   "arm",
+   "Six-axis arm, with some give in every joint"
+  ],
+  [
+   "block",
+   "Aluminum block"
+  ],
+  [
+   "table",
+   "Table"
+  ]
+ ],
+ "results": [
+  {
+   "heading": "On the Arm, Speed Matters Far More than Posture",
+   "chart": "@plans",
+   "text": [
+    "The tool alone holds {deepestMm} mm at its best speed. On the arm the whole contour allows {armSpeedMm} mm there, and only {armPlainMm} mm at an ordinary {armPlainRpm} rpm. The speed found for the tool alone is still the right one on the arm.",
+    "I expected the posture to matter as much. Choosing the arm's turn at every point, in steps of at most {armStep}°, adds {armPostureGain}%. One better turn held all the way around gives the same depth. By then two limits meet. Chatter sets the depth on the short sides of the contour and the push off the wall sets it at the far end, and no turn relieves both."
+   ]
+  },
+  {
+   "heading": "Bringing the Part Closer Helps",
+   "chart": "@placement",
+   "text": [
+    "Where the part sits does more than how the arm bends around it. At {partReach} m the contour allows {armPostureMm} mm. At {bestReach} m from the base and {bestHeight} m up it allows {bestPlaceMm} mm, because the arm is folded and the force has a shorter lever to push on."
+   ]
+  },
+  {
+   "heading": "Some Speeds Cut Four Times Deeper",
+   "chart": "@lobes",
+   "text": [
+    "The depth limit rises and falls with spindle speed. At {deepestSpeed} rpm the tool holds {deepestMm} mm, and at {shallowestSpeed} rpm it holds {shallowestMm} mm. That best speed also removes the most metal, {removal} cm³ per minute.",
+    "Semi-discretization and the simulation agree on {semiPercent}% of {mapCount} cuts. Where they differ, their limits are at most {offsetMm} mm apart."
+   ]
+  },
+  {
+   "heading": "Averaging the Cut Misses a Kind of Chatter",
+   "chart": "@shallow",
+   "text": [
+    "The classic averaged method agrees with the simulation on {frequencyPercent}% of cuts. Its misses are not evenly spread. At {missSpeed} rpm it allows {missFrequencyMm} mm, and the other two methods stop at {missSemiMm} mm.",
+    "The chart shows a cut only {lowImmersionPercent}% of the tool's width, where the effect is strongest. Each tooth hits like a tap, and the vibration can repeat every second tooth. An average over the turn cannot see that. Near {lowMissSpeed} rpm it allows {lowMissFrequencyMm} mm where {lowMissSemiMm} mm is the limit."
+   ]
+  },
+  {
+   "heading": "Two Cuts at the Same Depth",
+   "chart": "@force",
+   "text": [
+    "Both cuts are {compareMm} mm deep. At {quietSpeed} rpm the force repeats exactly from tooth to tooth and peaks at {quietForce} N, the value the force law gives for a rigid tool. At {loudSpeed} rpm it peaks at {loudForce} N, and the teeth spend {jumpPercent}% of their cutting time clear of the metal.",
+    "The loudest vibration in the chattering cut is at {loudFrequency} Hz, close to the tool's own {modeX} Hz and not a multiple of the {loudTooth} Hz at which teeth arrive. That mismatch is how a machinist tells chatter from ordinary vibration."
+   ]
+  },
+  {
+   "heading": "How Finely to Split a Tooth",
+   "chart": "@convergence",
+   "text": [
+    "Semi-discretization splits each tooth period into intervals. Too few, and the limit comes out wrong. At {loudSpeed} rpm the study uses {defaultIntervals} intervals, which puts the limit within {convergencePercent}% of the finest split."
+   ]
+  },
+  {
+   "heading": "A Damper Lifts the Worst Speeds Most",
+   "chart": "@damped",
+   "text": [
+    "The actuator pushes against the nose's speed with {damperGain} N for every meter per second, up to {damperForce} N, and answers 40 µs late. The shallowest limit rises from {damperPlainWorstMm} to {damperWorstMm} mm, and no speed gets worse.",
+    "The prediction leaves out the force limit. In the simulation the damper runs out of force before the predicted depth, and chatter wins from there. Every cut up to {damperSafe}% of the predicted depth stayed quiet."
+   ]
+  },
+  {
+   "heading": "Hearing Chatter and Answering It",
+   "chart": "@detector",
+   "text": [
+    "I ran {detectorCuts} random cuts. Away from the stability limit, {detectorChatter} chattered and {detectorQuiet} did not. The detector caught all but {detectorMissed} of the first and raised {detectorFalse} false alarm in the second, usually within {detectorTeeth} teeth, about {detectorMs} ms. The ones it missed grow slowly, by a median of {detectorMissedGrowth}% per tooth.",
+    "The usual advice is to match the spindle to the chatter it hears. That settled {settledOwn} of {detectorCalled} cuts. Aiming for the tool's own frequency, tapped out before the cut, settled {settledTap}."
+   ]
+  },
+  {
+   "heading": "Machines Are Never the One in the Model",
+   "chart": "@unsure",
+   "text": [
+    "I repeated the contour on {unsureDraws} machines with joint stiffness that varies by {jointSpread}%, tool stiffness by {toolSpread}%, and other damping and cutting forces. At the planned depth {unsureFull}% stay quiet. For 95% of them to, the depth has to come down to {unsureShare}% of the plan, {unsureMm} mm."
+   ]
+  }
+ ],
+ "log": [
+  {
+   "title": "Three Methods, but Not Ninety-Five Percent",
+   "symptom": "My target was all three methods agreeing on at least 95% of the map. They agree on {allPercent}%.",
+   "cause": "The averaged method was the odd one out. It replaces a cut that starts and stops with a steady one, so it cannot predict vibration that repeats every second tooth.",
+   "fix": "I kept the target and report the miss. The other two methods agree on {semiPercent}%, and everything after it uses semi-discretization."
+  },
+  {
+   "title": "Chaotic Cuts Passed as Quiet",
+   "symptom": "A few cuts well past the limit were marked stable by the simulation.",
+   "cause": "My rule called a cut stable if its vibration was shrinking late in the run. Violent chatter is irregular, and some of it happened to look smaller in the last fifth than in the fifth before.",
+   "fix": "A shrinking vibration now counts only when it is already below {decayingPercent}% of the feed per tooth. Agreement with semi-discretization rose from 98.2% to {semiPercent}%."
+  },
+  {
+   "title": "The Textbook Limit Was Off by the Sign of the Push",
+   "symptom": "A test compared the averaged method with the exact limit for turning and missed by 4%.",
+   "cause": "I had used the formula for a force that opposes the tool's motion. In down milling the average force along the feed pushes with it, and the damping term in the formula changes sign.",
+   "fix": "The test uses the formula for that direction, and the limit matches within half a percent."
+  },
+  {
+   "title": "The Best Speed Still Shakes",
+   "symptom": "At {quietSpeed} rpm the cut was stable, and the tool still moved {quietShakeUm} µm from side to side, nearly as much as in the chattering cut.",
+   "cause": "The best speeds are the ones where the teeth arrive in step with the tool's own vibration. That keeps the chip even and also drives the tool close to resonance.",
+   "fix": "The motion repeats exactly, so the wall comes out smooth but shifted. The depth map cannot show that. The plan for the arm limits the shift as well as the chatter."
+  },
+  {
+   "title": "Chatter Hid in the Rhythm of the Teeth",
+   "symptom": "After an alarm the spindle moved to the speed the chatter pointed to. Many cuts kept chattering there, and the detector fell silent.",
+   "cause": "Chatter runs a little faster than the tool's own frequency. Matching it put the spindle just past the best speed, where the chatter almost repeats with every tooth. The detector throws away what repeats, so it could no longer hear it.",
+   "fix": "The alarm now only says that there is chatter. The new speed comes from the tool's own frequency, and the cuts that go quiet rose from {settledOwn} to {settledTap} of {detectorCalled}."
+  },
+  {
+   "title": "Every Cut Started with a False Alarm",
+   "symptom": "The detector called chatter at the sixteenth tooth of a cut that was quiet.",
+   "cause": "A tool entering the metal rings for a moment. That ringing does not repeat with the teeth either, and it still filled the detector's window.",
+   "fix": "An alarm now also needs the vibration to be holding or growing across the window. Ringing dies out and no longer counts."
+  },
+  {
+   "title": "Every Cut on the Arm Looked Unstable",
+   "symptom": "The simulation called all {armPoints} points of the plan unstable, at depths well under the predicted limit.",
+   "cause": "The cut began with the arm unloaded. The cutting force then set the whole arm swaying a few times a second, and the sway lasted longer than the simulated cut.",
+   "fix": "The cut now starts with the arm already leaning into the force, as it does partway along a wall. All {armPoints} points stay quiet, and all of them chatter at 25% past their limit."
+  }
+ ],
+ "testIntro": "{testCount} automated tests run in about {testSeconds} s. Each one checks a result against something computed a different way.",
+ "tests": [
+  "The closed-form average of the cutting direction matches a numerical average over a turn, for both milling directions.",
+  "With almost no depth of cut, semi-discretization returns the tool's free decay, which has an exact formula.",
+  "A tool a million times stiffer sees exactly the force the cutting law gives.",
+  "The averaged method reproduces the exact stability limit for turning.",
+  "Cuts 15% below the predicted limit settle in the simulation, and cuts 15% above it chatter.",
+  "Doubling the steps per tooth moves a stable cut's vibration by less than 2%.",
+  "A cutting coefficient entered in the wrong unit is rejected with a message that names it.",
+  "The arm's joints put the tool where it was sent with the spindle upright, and its Jacobian matches finite differences.",
+  "On an arm a million times stiffer, the limits are those of the tool alone.",
+  "On the arm, a cut 15% below its limit settles in the simulation and one 25% above it chatters.",
+  "The damper in the prediction and the damper in the simulation agree on both sides of the limit.",
+  "The detector calls a cut far past the limit, stays silent in a quiet one, and its new speed settles the first."
+ ],
+ "notes": [
+  {
+   "heading": "Where the Numbers Come From",
+   "text": "Every number on this page is computed by tools/export_web_data.py from the saved studies in results/. The 98.2% and 4% under Errors are from runs I replaced."
+  },
+  {
+   "heading": "What the Model Leaves Out",
+   "text": "The tool tip has one mode in each direction and the arm one per joint, with no give in its links. The cutting force has no edge friction or process damping, which would help at low speeds. The joint stiffness is typical of published values for arms this size and not measured on one. The spindle changes speed at once, and the accelerometer has noise but no drift."
+  },
+  {
+   "heading": "About the Cuts Above",
+   "text": "The test cuts in your browser run the study's simulation ported to JavaScript, and it reproduces the study's vibration and its verdict on stability. The arm and the answers to chatter are replayed from the studies."
+  },
+  {
+   "heading": "References",
+   "text": "Altintas and Budak (1995), Analytical Prediction of Stability Lobes in Milling, CIRP Annals. Insperger and Stépán (2004), Updated Semi-Discretization Method for Periodic Delay-Differential Equations with Discrete Delay, International Journal for Numerical Methods in Engineering. Smith and Tlusty (1992), Stabilizing Chatter by Automatic Spindle Speed Regulation, CIRP Annals."
+  }
+ ],
+ "run": "% In MATLAB, from the repository folder\ncd tests\nrunAllTests\ncd ..\naddpath scripts\nrunStudy('map')       % a few minutes\nrunStudy('shallow')   % a few minutes\nrunStudy('cuts')      % seconds\nrunStudy('posture')    % about 12 minutes\nrunStudy('placement')  % about 8 minutes, after posture\nrunStudy('uncertainty') % about 4 minutes, after posture\nrunStudy('damping')    % about 3 minutes\nrunStudy('detector')   % about 8 minutes\nrunStudy('example')    % seconds\n% then, from a terminal in the repository folder\npython3 tools/export_web_data.py <site page folder> <site projects.json>",
+ "armIntro": "The arm mills a rectangle in {armPoints} points. At each one it can turn around the spindle without moving the tool, which changes how it flexes. Pick a plan and step along the contour.",
+ "armNote": "The plan cuts the whole contour at one depth, so its weakest point decides. The allowed depth keeps {armMargin}% away from chatter and lets the cutting force push the tool at most {armShiftMm} mm off the wall.",
+ "listenIntro": "This {exampleMm} mm cut at {exampleRpm} rpm chatters. An accelerometer on the spindle listens for vibration that does not repeat with every tooth. Choose what happens next.",
+ "listenNote": "Both plots are replayed from the study, one point per tooth. The detector works on the last 16 teeth. In the second answer the spindle speed jumps at the first alarm, which is faster than a heavy spindle could manage."
+}
