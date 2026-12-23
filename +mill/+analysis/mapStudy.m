@@ -1,46 +1,52 @@
-function r = mapStudy(p, depths_m)
-%MAPSTUDY Stability of every speed and depth on the map by all three methods, how often they agree, how far
-%   from the boundary they disagree, and the speeds with the deepest stable cut and most material removed.
+function result = mapStudy(parameters, depths_m)
+%MAPSTUDY Stability of every speed and depth on the map by all three methods, how often they agree,
+%   how far from the boundary they disagree, and the speeds with the deepest stable cut and most
+%   material removed.
 if nargin < 2
-    depths_m = p.map.depths_m;
+    depths_m = parameters.map.depths_m;
 end
-speeds = p.map.speeds_rpm;
-r.speeds_rpm = speeds;
-r.depths_m = depths_m;
-[n, d] = meshgrid(speeds, depths_m);
-r.frequencyLimit_m = mill.stability.frequencyBoundary(speeds, p);
-r.radius = zeros(size(n));
-for k = 1:numel(n)
-    r.radius(k) = mill.stability.semiDiscretization(n(k), d(k), p);
+speeds = parameters.map.speeds_rpm;
+result.speeds_rpm = speeds;
+result.depths_m = depths_m;
+[speedGrid, depthGrid] = meshgrid(speeds, depths_m);
+result.frequencyLimit_m = mill.stability.frequencyBoundary(speeds, parameters);
+result.radius = zeros(size(speedGrid));
+for pointIndex = 1:numel(speedGrid)
+    result.radius(pointIndex) = mill.stability.semiDiscretization(speedGrid(pointIndex), ...
+        depthGrid(pointIndex), parameters);
 end
-out = mill.sim.simulateCuts(n(:), d(:), p);
-r.simulated = reshape(out.stable, size(n));
-r.semi = r.radius < 1;
-r.frequency = d < repmat(r.frequencyLimit_m, numel(depths_m), 1);
-r.semiAgainstSimulated = mean(r.semi(:) == r.simulated(:));
-r.frequencyAgainstSimulated = mean(r.frequency(:) == r.simulated(:));
-r.allAgree = mean(r.semi(:) == r.simulated(:) & r.frequency(:) == r.simulated(:));
-r.semiLimit_m = boundary(r.semi, depths_m);
-r.simulatedLimit_m = boundary(r.simulated, depths_m);
-r.largestOffset_steps = max(abs(r.semiLimit_m - r.simulatedLimit_m)) / (depths_m(2) - depths_m(1));
-r.removal_m3ps = r.semiLimit_m * p.cut.immersion * p.tool.diameter_m * p.cut.feedPerTooth_m * p.tool.teeth .* speeds / 60;
-[r.deepest_m, best] = max(r.semiLimit_m);
-r.deepestSpeed_rpm = speeds(best);
-[r.shallowest_m, worst] = min(r.semiLimit_m);
-r.shallowestSpeed_rpm = speeds(worst);
-[r.bestRemoval_m3ps, at] = max(r.removal_m3ps);
-r.bestRemovalSpeed_rpm = speeds(at);
+out = mill.sim.simulateCuts(speedGrid(:), depthGrid(:), parameters);
+result.simulated = reshape(out.stable, size(speedGrid));
+result.semi = result.radius < 1;
+result.frequency = depthGrid < repmat(result.frequencyLimit_m, numel(depths_m), 1);
+result.semiAgainstSimulated = mean(result.semi(:) == result.simulated(:));
+result.frequencyAgainstSimulated = mean(result.frequency(:) == result.simulated(:));
+result.allAgree = mean(result.semi(:) == result.simulated(:) & ...
+    result.frequency(:) == result.simulated(:));
+result.semiLimit_m = boundary(result.semi, depths_m);
+result.simulatedLimit_m = boundary(result.simulated, depths_m);
+result.largestOffset_steps = max(abs(result.semiLimit_m - result.simulatedLimit_m)) / ...
+    (depths_m(2) - depths_m(1));
+result.removal_m3ps = result.semiLimit_m * parameters.cut.immersion * ...
+    parameters.tool.diameter_m * parameters.cut.feedPerTooth_m * parameters.tool.teeth .* ...
+    speeds / 60;
+[result.deepest_m, best] = max(result.semiLimit_m);
+result.deepestSpeed_rpm = speeds(best);
+[result.shallowest_m, worst] = min(result.semiLimit_m);
+result.shallowestSpeed_rpm = speeds(worst);
+[result.bestRemoval_m3ps, bestIndex] = max(result.removal_m3ps);
+result.bestRemovalSpeed_rpm = speeds(bestIndex);
 end
 
 function limit = boundary(stable, depths_m)
 % Deepest cut below which every shallower one is stable too.
 limit = zeros(1, size(stable, 2));
-for k = 1:numel(limit)
-    first = find(~stable(:, k), 1);
+for pointIndex = 1:numel(limit)
+    first = find(~stable(:, pointIndex), 1);
     if isempty(first)
-        limit(k) = depths_m(end);
+        limit(pointIndex) = depths_m(end);
     elseif first > 1
-        limit(k) = depths_m(first - 1);
+        limit(pointIndex) = depths_m(first - 1);
     end
 end
 end
