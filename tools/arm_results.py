@@ -130,7 +130,7 @@ def placement_chart(results):
         "markers": True,
         "x": rounded(results.placement.reach_m, 2),
         "xLabel": "Distance from the robot's base to the part, m",
-        "yLabel": "Deepest quiet cut for the path, mm",
+        "yLabel": "Deepest stable cut for the path, mm",
         "digits": 2,
         "xDigits": 2,
         "series": [
@@ -147,7 +147,7 @@ def damped_chart(results):
         "type": "line",
         "x": rounded(results.damping.speeds_rpm, 0),
         "xLabel": "Spindle speed, rpm",
-        "yLabel": "Deepest quiet cut, mm",
+        "yLabel": "Deepest stable cut, mm",
         "digits": 1,
         "xDigits": 0,
         "xTicks": ticks,
@@ -165,9 +165,9 @@ def detector_table(results):
     could = np.asarray(results.detector.speedCouldHelp, dtype=bool)[results.called].sum()
     return {
         "type": "table",
-        "columns": ["How the robot picks the new speed", "Cuts that go quiet"],
+        "columns": ["How the robot picks the new speed", "Cuts that become stable"],
         "rows": [
-            ["From the shaking it hears", f"{results.settled[0]} of {results.called.sum()}"],
+            ["From the measured vibration", f"{results.settled[0]} of {results.called.sum()}"],
             [
                 "From the tool's own vibration, measured before",
                 f"{results.settled[1]} of {results.called.sum()}",
@@ -183,10 +183,10 @@ def unsure_chart(results):
         "markers": True,
         "x": rounded(100 * np.asarray(results.unsure.shares), 0),
         "xLabel": "Depth, % of the planned depth",
-        "yLabel": "Robots that stay quiet, %",
+        "yLabel": "Robots that stay stable, %",
         "digits": 0,
         "xDigits": 0,
-        "series": [{"name": "Quiet robots", "y": rounded(100 * results.quiet_share, 1)}],
+        "series": [{"name": "Stable robots", "y": rounded(100 * results.quiet_share, 1)}],
         "references": [{"y": 95, "label": "95%"}],
         "yRange": [50, 100],
         "yTicks": [50, 60, 70, 80, 90, 100],

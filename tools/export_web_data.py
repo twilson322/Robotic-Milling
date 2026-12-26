@@ -144,7 +144,7 @@ def main(site_folder, registry_path):
             "type": "line",
             "x": speeds,
             "xLabel": "Spindle speed, rpm",
-            "yLabel": "Deepest quiet cut, mm",
+            "yLabel": "Deepest stable cut, mm",
             "digits": 1,
             "xDigits": 0,
             "xTicks": ticks,
@@ -168,7 +168,7 @@ def main(site_folder, registry_path):
         "digits": 1,
         "xDigits": 0,
         "series": [
-            {"name": f"{numbers['quietSpeed']} rpm, quiet", "y": rounded(spectra[0], 2)},
+            {"name": f"{numbers['quietSpeed']} rpm, stable", "y": rounded(spectra[0], 2)},
             {"name": f"{numbers['loudSpeed']} rpm, chatter", "y": rounded(spectra[1], 2)},
         ],
         "height": 280,
