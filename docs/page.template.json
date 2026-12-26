@@ -1,7 +1,7 @@
 {
  "summary": "A simulated robot arm that cuts metal quietly, and hears within {detectorMs} ms when the tool starts to shake.",
  "coverAlt": "An orange six-axis robot arm milling an aluminum block, in front of a mustard disc on avocado green",
- "dek": "A milling cutter is a spinning tool that carves metal. Push it too deep and it starts to shake and scream. This is called chatter, and it ruins the part. Robot arms bend more than big machine tools, so they chatter sooner. I simulated the cutting, put it on a robot arm, and found ways to keep it quiet.",
+ "dek": "A milling cutter is a spinning tool that carves metal. Push it too deep and it starts to shake and gets loud. This is called chatter, and it ruins the part. Robot arms bend more than big machine tools, so they chatter sooner. I simulated the cutting, put it on a robot arm, and found ways to keep it quiet.",
  "figures": [
   {
    "value": "{depthRatio} times",
@@ -25,7 +25,7 @@
  "story": [
   {
    "heading": "Why Cutters Scream",
-   "text": "Each tooth of the cutter leaves a slightly wavy surface. The next tooth cuts into those waves, which makes it shake, which leaves bigger waves. At some speeds the waves line up and the shaking dies out. At others it grows until the tool screams."
+   "text": "Each tooth of the cutter leaves a slightly wavy surface. The next tooth cuts into those waves, which makes it shake, which leaves bigger waves. At some speeds the waves line up and the shaking dies out. At others it grows until the tool leaves the wall."
   },
   {
    "heading": "What I Simulated",
@@ -98,7 +98,7 @@
    ]
   },
   {
-   "heading": "Put the Part Closer to the Robot",
+   "heading": "A Part Closer to the Robot Can Be Cut Deeper",
    "chart": "@placement",
    "text": [
     "An arm that is stretched out bends more. With the part at {partReach} m from the base, the arm can cut {armPostureMm} mm deep. At {bestReach} m it can cut {bestPlaceMm} mm."
@@ -108,7 +108,7 @@
    "heading": "Pushing Back against the Shaking",
    "chart": "@damped",
    "text": [
-    "A small device on the spindle pushes against the vibration, like a hand on a ringing bell. At the worst speeds the deepest quiet cut grows from {damperPlainWorstMm} to {damperWorstMm} mm."
+    "A small device on the spindle pushes against the vibration, the way a hand on a bell stops it from ringing. At the worst speeds the deepest quiet cut grows from {damperPlainWorstMm} to {damperWorstMm} mm."
    ]
   },
   {
